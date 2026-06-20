@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCalc - Intelligent Mathematical Workspace</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Google Fonts: Outfit & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. LEFT SIDEBAR: Navigation -->
+        <aside class="sidebar-left" id="sidebar-left">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>EduCalc</h2>
+                    <span>Workspace v1.0</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-mode="basic">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Basic Calc</span>
+                </button>
+                <button class="nav-item" data-mode="scientific">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                    <span>Scientific</span>
+                </button>
+                <button class="nav-item" data-mode="graphing">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>2D Graphing</span>
+                </button>
+                <button class="nav-item" data-mode="matrices">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Matrix Solver</span>
+                </button>
+                <button class="nav-item" data-mode="statistics">
+                    <i class="fa-solid fa-chart-bar"></i>
+                    <span>Statistics</span>
+                </button>
+                <button class="nav-item" data-mode="financial">
+                    <i class="fa-solid fa-percent"></i>
+                    <span>Finance Lab</span>
+                </button>
+                <button class="nav-item" data-mode="units">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                    <span>Unit Converter</span>
+                </button>
+                <button class="nav-item" data-mode="formulas">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Constants & Formulas</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="keyboard-help-btn" class="footer-btn" title="Keyboard Shortcuts">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>Shortcuts</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 2. CENTRAL PANEL: Primary Calculators Workspaces -->
+        <main class="workspace-main">
+            <!-- Header bar -->
+            <header class="workspace-header">
+                <div class="header-left">
+                    <button id="sidebar-toggle" class="header-btn" title="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="current-mode-title">Basic Calculator</h1>
+                </div>
+                
+                <div class="header-right">
+                    <!-- Voice Recording Command Button -->
+                    <button id="voice-calc-btn" class="header-btn voice-btn" title="Voice Input (Speech-to-Math)">
+                        <i class="fa-solid fa-microphone"></i>
+                        <span class="pulse-ring"></span>
+                    </button>
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="header-btn" title="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Live Worksheet / Notebook View -->
+            <section class="worksheet-view" id="worksheet-view">
+                <div class="worksheet-welcome">
+                    <h3>Welcome to EduCalc Workspace</h3>
+                    <p>Enter math formulas, define variables like <code>x = 10</code>, or speak expressions aloud.</p>
+                </div>
+            </section>
+
+            <!-- Mathematical Expression Input & Diagnostics -->
+            <div class="display-container">
+                <!-- Trace steps / AST view toggled on demand -->
+                <div class="steps-viewer hidden" id="steps-viewer">
+                    <div class="steps-header">
+                        <span><i class="fa-solid fa-network-wired"></i> Step-by-Step AST Parsing Trace</span>
+                        <button id="close-steps" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="steps-content" id="steps-content"></div>
+                </div>
+                
+                <div class="input-preview" id="expression-preview"></div>
+                <div class="input-wrapper">
+                    <input type="text" id="display" autocomplete="off" placeholder="Enter expression..." autofocus>
+                    <button id="show-steps-btn" class="input-action-btn" title="Show Calculation Steps" disabled>
+                        <i class="fa-solid fa-indent"></i>
+                    </button>
+                </div>
+                <div class="error-banner hidden" id="error-banner">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="error-message">Syntax Error</span>
+                </div>
+            </div>
+
+            <!-- Standard Dynamic Work Area (Basic & Scientific Keypad) -->
+            <div class="work-area-content">
+                <!-- Basic / Scientific Keypad -->
+                <div class="keypad-panel active" id="keypad-basic-scientific">
+                    <!-- Scientific operators (only visible in Scientific Mode) -->
+                    <div class="sci-operators" id="scientific-pad">
+                        <button class="btn btn-sci" data-action="sin">sin</button>
+                        <button class="btn btn-sci" data-action="cos">cos</button>
+                        <button class="btn btn-sci" data-action="tan">tan</button>
+                        <button class="btn btn-sci" data-action="log">log</button>
+                        <button class="btn btn-sci" data-action="ln">ln</button>
+                        <button class="btn btn-sci" data-action="sqrt">√</button>
+                        <button class="btn btn-sci" data-val="^">x<sup>y</sup></button>
+                        <button class="btn btn-sci" data-action="fact">x!</button>
+                        <button class="btn btn-sci" data-val="pi">π</button>
+                        <button class="btn btn-sci" data-val="e">e</button>
+                        <button class="btn btn-sci" data-action="abs">|x|</button>
+                        <button class="btn btn-sci" data-val="x">x</button>
+                    </div>
+                    
+                    <!-- Standard grid layout -->
+                    <div class="basic-grid">
+                        <button class="btn btn-func" id="clear">AC</button>
+                        <button class="btn btn-func" id="backspace"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="btn btn-func" data-val="%">%</button>
+                        <button class="btn btn-op" data-val="/">÷</button>
+
+                        <button class="btn btn-num" data-val="7">7</button>
+                        <button class="btn btn-num" data-val="8">8</button>
+                        <button class="btn btn-num" data-val="9">9</button>
+                        <button class="btn btn-op" data-val="*">×</button>
+
+                        <button class="btn btn-num" data-val="4">4</button>
+                        <button class="btn btn-num" data-val="5">5</button>
+                        <button class="btn btn-num" data-val="6">6</button>
+                        <button class="btn btn-op" data-val="-">−</button>
+
+                        <button class="btn btn-num" data-val="1">1</button>
+                        <button class="btn btn-num" data-val="2">2</button>
+                        <button class="btn btn-num" data-val="3">3</button>
+                        <button class="btn btn-op" data-val="+">+</button>
+
+                        <button class="btn btn-num" data-val="0">0</button>
+                        <button class="btn btn-num" data-val=".">.</button>
+                        <button class="btn btn-func" id="plus-minus">±</button>
+                        <button class="btn btn-eq" id="equal">=</button>
+                    </div>
+                </div>
+
+                <!-- Matrix Module Pane -->
+                <div class="keypad-panel" id="panel-matrices">
+                    <div class="matrix-inputs">
+                        <div class="matrix-card">
+                            <h3>Matrix A</h3>
+                            <div class="matrix-size-control">
+                                <label>Rows: <input type="number" id="matrix-a-rows" min="1" max="4" value="2"></label>
+                                <label>Cols: <input type="number" id="matrix-a-cols" min="1" max="4" value="2"></label>
+                            </div>
+                            <div class="matrix-grid-wrapper" id="matrix-a-grid"></div>
+                        </div>
+                        <div class="matrix-card">
+                            <h3>Matrix B</h3>
+                            <div class="matrix-size-control">
+                                <label>Rows: <input type="number" id="matrix-b-rows" min="1" max="4" value="2"></label>
+                                <label>Cols: <input type="number" id="matrix-b-cols" min="1" max="4" value="2"></label>
+                            </div>
+                            <div class="matrix-grid-wrapper" id="matrix-b-grid"></div>
+                        </div>
+                    </div>
+                    <div class="matrix-controls">
+                        <button class="btn btn-action" id="matrix-det-a">Det(A)</button>
+                        <button class="btn btn-action" id="matrix-transpose-a">Transpose(A)</button>
+                        <button class="btn btn-action" id="matrix-inverse-a">Inverse(A)</button>
+                        <button class="btn btn-action" id="matrix-add">A + B</button>
+                        <button class="btn btn-action" id="matrix-subtract">A - B</button>
+                        <button class="btn btn-action" id="matrix-multiply">A × B</button>
+                    </div>
+                </div>
+
+                <!-- Statistics Module Pane -->
+                <div class="keypad-panel" id="panel-statistics">
+                    <div class="stats-card">
+                        <h3>Input Dataset</h3>
+                        <p class="card-desc">Enter comma-separated values (e.g. 12, 15, 23, 10, 42, 17, 30)</p>
+                        <textarea id="stats-input" placeholder="e.g. 10, 15, 20, 25, 30"></textarea>
+                        <div class="stats-controls">
+                            <button class="btn btn-action" id="stats-calc">Analyze Dataset</button>
+                            <button class="btn btn-func" id="stats-clear">Reset</button>
+                        </div>
+                    </div>
+                    <div class="stats-results hidden" id="stats-results-panel">
+                        <table class="stats-table">
+                            <tr><th>Statistic</th><th>Value</th></tr>
+                            <tr><td>Mean (Average)</td><td id="stat-mean">-</td></tr>
+                            <tr><td>Median (Middle Value)</td><td id="stat-median">-</td></tr>
+                            <tr><td>Mode (Most Frequent)</td><td id="stat-mode">-</td></tr>
+                            <tr><td>Standard Deviation (σ)</td><td id="stat-stddev">-</td></tr>
+                            <tr><td>Variance (σ²)</td><td id="stat-variance">-</td></tr>
+                            <tr><td>Min / Max</td><td id="stat-minmax">-</td></tr>
+                            <tr><td>Count (N)</td><td id="stat-count">-</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Financial Module Pane -->
+                <div class="keypad-panel" id="panel-financial">
+                    <div class="finance-selectors">
+                        <button class="finance-tab active" data-tab="emi">Loan EMI</button>
+                        <button class="finance-tab" data-tab="ci">Compound Interest</button>
+                        <button class="finance-tab" data-tab="sip">SIP Calculator</button>
+                    </div>
+                    <div class="finance-form">
+                        <div class="finance-group" id="finance-input-1">
+                            <label id="lbl-fin-1">Principal Amount ($)</label>
+                            <input type="number" id="fin-val-1" value="100000">
+                        </div>
+                        <div class="finance-group" id="finance-input-2">
+                            <label id="lbl-fin-2">Annual Interest Rate (%)</label>
+                            <input type="number" id="fin-val-2" value="8.5" step="0.1">
+                        </div>
+                        <div class="finance-group" id="finance-input-3">
+                            <label id="lbl-fin-3">Tenure (Years)</label>
+                            <input type="number" id="fin-val-3" value="5">
+                        </div>
+                        <button class="btn btn-action" id="finance-calculate">Calculate</button>
+                    </div>
+                    <div class="finance-results hidden" id="finance-results-panel">
+                        <div class="fin-result-box">
+                            <h4 id="fin-res-title">Monthly EMI</h4>
+                            <p id="fin-res-value">$0.00</p>
+                        </div>
+                        <div class="fin-result-box">
+                            <h4 id="fin-res-sub-title">Total Interest Payable</h4>
+                            <p id="fin-res-sub-value">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unit Converter Pane -->
+                <div class="keypad-panel" id="panel-units">
+                    <div class="unit-card">
+                        <div class="unit-type-select">
+                            <label>Category:</label>
+                            <select id="unit-category">
+                                <option value="length">Length (m, km, mile, etc.)</option>
+                                <option value="mass">Mass (kg, g, lb, oz)</option>
+                                <option value="temp">Temperature (°C, °F, K)</option>
+                                <option value="area">Area (sq m, sq km, acre)</option>
+                                <option value="data">Data Size (B, KB, MB, GB, TB)</option>
+                            </select>
+                        </div>
+                        <div class="unit-conversions-grid">
+                            <div class="unit-box">
+                                <label>From:</label>
+                                <input type="number" id="unit-from-val" value="1">
+                                <select id="unit-from-type"></select>
+                            </div>
+                            <div class="unit-divider">
+                                <i class="fa-solid fa-right-left"></i>
+                            </div>
+                            <div class="unit-box">
+                                <label>To:</label>
+                                <input type="number" id="unit-to-val" readonly>
+                                <select id="unit-to-type"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Constants & Formulas Pane -->
+                <div class="keypad-panel" id="panel-formulas">
+                    <div class="formulas-container">
+                        <div class="formula-section">
+                            <h3>Scientific Constants</h3>
+                            <div class="constant-buttons" id="constant-buttons-list">
+                                <!-- Dynamically loaded constants -->
+                            </div>
+                        </div>
+                        <div class="formula-section">
+                            <h3>Academic Formulas</h3>
+                            <div class="formula-list" id="academic-formulas-list">
+                                <!-- Dynamically loaded formulas -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. RIGHT SIDEBAR: Analytical Dashboard -->
+        <aside class="sidebar-right" id="sidebar-right">
+            <!-- Section 1: 2D Graph Visualizer -->
+            <div class="right-section graph-section">
+                <h3><i class="fa-solid fa-chart-area"></i> 2D Graph Visualizer</h3>
+                <div class="canvas-wrapper">
+                    <canvas id="graph-canvas" width="300" height="240"></canvas>
+                </div>
+                <div class="graph-legend">
+                    <span class="legend-eq">y = x²</span>
+                    <button id="clear-graph-btn" class="icon-btn" title="Clear Graph"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>
+
+            <!-- Section 2: Variables Workspace -->
+            <div class="right-section variables-section">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-database"></i> Variables & Constants</h3>
+                    <button id="clear-vars-btn" class="icon-btn" title="Clear All Variables"><i class="fa-solid fa-rotate-left"></i></button>
+                </div>
+                <div class="variables-list" id="variables-list">
+                    <div class="no-vars-msg">No custom variables defined. Declare variables in input (e.g., <code>a = 5.5</code>).</div>
+                </div>
+            </div>
+
+            <!-- Section 3: Persistent History Log -->
+            <div class="right-section history-section">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Workspace History</h3>
+                    <div class="history-actions">
+                        <button id="export-history-btn" class="icon-btn" title="Export CSV"><i class="fa-solid fa-file-csv"></i></button>
+                        <button id="clear-history-btn" class="icon-btn" title="Clear History"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- History logs mapped here -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal Dialog -->
+    <div class="modal hidden" id="keyboard-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Keyboard Mappings Reference</h2>
+                <button id="close-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcut-grid">
+                    <div class="shortcut-row"><span>Numbers & Operators</span><span>0-9, +, -, *, /</span></div>
+                    <div class="shortcut-row"><span>Calculate Equation</span><span>Enter or =</span></div>
+                    <div class="shortcut-row"><span>Clear Display</span><span>Escape or C</span></div>
+                    <div class="shortcut-row"><span>Delete Last character</span><span>Backspace</span></div>
+                    <div class="shortcut-row"><span>Variable Assignment</span><span>Letters and = (e.g. <code>x = 42</code>)</span></div>
+                    <div class="shortcut-row"><span>Parentheses</span><span>(, )</span></div>
+                    <div class="shortcut-row"><span>Square Root / Exponents</span><span>sqrt(x), x^y</span></div>
+                    <div class="shortcut-row"><span>Trig functions</span><span>sin(x), cos(x), tan(x)</span></div>
+                    <div class="shortcut-row"><span>Logs / Exponentials</span><span>log(x), ln(x), exp(x)</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application scripts loading -->
+    <script type="module" src="src/app.js"></script>
+</body>
+</html>
